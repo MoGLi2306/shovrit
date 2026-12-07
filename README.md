@@ -49,5 +49,5 @@ shovrit/
 | `node scripts/make-icons.mjs` | מייצר מחדש את אייקוני ה-PNG |
 
 ## התקנה באייפון
-1. מפרסמים את `dist/` לאתר עם HTTPS (למשל GitHub Pages).
+1. כל push ל-main מתפרסם אוטומטית ל-https://mogli2306.github.io/shovrit/
 2. פותחים את הכתובת בספארי ← כפתור השיתוף ← **הוסף למסך הבית**.
