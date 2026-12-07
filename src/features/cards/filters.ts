@@ -1,5 +1,6 @@
 import { currentBalance, type GiftCard } from '../../core/models/gift-card';
 import { daysUntil } from '../../utils/dates';
+import { matchedStore } from '../networks/store-search';
 
 export type Tab = 'active' | 'archived';
 export type SortKey = 'expiry' | 'amount' | 'name' | 'recent';
@@ -27,11 +28,11 @@ const sorters: Record<SortKey, (a: GiftCard, b: GiftCard) => number> = {
   recent: (a, b) => b.createdAt.localeCompare(a.createdAt),
 };
 
-/** Matches the name, the stores it is accepted at, or the notes: "I'm at Zara, which cards work?" */
+/** Matches the name, the notes, or any store the card is good at: "I'm at Zara, which cards work?" */
 function matches(card: GiftCard, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return [card.name, card.notes ?? '', ...(card.acceptedAt ?? [])].some((t) => t.toLowerCase().includes(q));
+  return [card.name, card.notes ?? ''].some((t) => t.toLowerCase().includes(q)) || matchedStore(card, q) !== undefined;
 }
 
 export function visibleCards(cards: GiftCard[], tab: Tab, sort: SortKey, query: string, now = new Date()): GiftCard[] {

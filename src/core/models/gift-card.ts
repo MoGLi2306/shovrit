@@ -22,6 +22,8 @@ export interface GiftCard {
   code?: string;
   pin?: string;
   category: CardCategory;
+  /** Card network from the catalog (תו הזהב, Dream Card...), which brings its list of stores. */
+  networkId?: string;
   redeemUrl?: string;
   whereToUseUrl?: string;
   acceptedAt?: string[];

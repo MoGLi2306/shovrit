@@ -11,6 +11,8 @@ import { parseCardText, type ParsedCard } from '../autofill/parser';
 import { withBalance } from '../balance/balance';
 import { cardArt } from './card-art';
 import { CATEGORIES } from './categories';
+import { NETWORKS, networkById } from '../networks/catalog';
+import { networkInfo } from '../networks/network-info';
 
 const optional = (s: string) => s.trim() || undefined;
 
@@ -39,6 +41,23 @@ export function openCardForm(ctx: AppContext, existing?: GiftCard): void {
       h('option', { value: key, selected: (existing?.category ?? 'none') === key }, `${CATEGORIES[key].emoji} ${CATEGORIES[key].label}`),
     ),
   );
+  const networkBox = h('div');
+  const network = h(
+    'select',
+    null,
+    h('option', { value: '' }, 'לא ידוע / כרטיס של חנות אחת'),
+    NETWORKS.map((n) => h('option', { value: n.id, selected: existing?.networkId === n.id }, n.name)),
+  );
+  const renderNetwork = () => {
+    const n = networkById(network.value);
+    networkBox.replaceChildren(n ? networkInfo(n, { showStores: false }) : '');
+  };
+  network.addEventListener('change', () => {
+    const n = networkById(network.value);
+    if (n && !name.value.trim()) name.value = n.name;
+    renderNetwork();
+    renderPreview();
+  });
   const redeemUrl = h('input', { type: 'url', value: existing?.redeemUrl ?? '', dir: 'ltr' });
   const whereToUseUrl = h('input', { type: 'url', value: existing?.whereToUseUrl ?? '', dir: 'ltr' });
   const acceptedAt = h('input', { type: 'text', value: existing?.acceptedAt?.join(', ') ?? '', placeholder: 'זארה, קסטרו, פוקס' });
@@ -69,6 +88,11 @@ export function openCardForm(ctx: AppContext, existing?: GiftCard): void {
   const apply = (parsed: ParsedCard) => {
     const filled: string[] = [];
     if (parsed.name && !name.value) (name.value = parsed.name), filled.push('שם');
+    if (parsed.networkId) {
+      network.value = parsed.networkId;
+      renderNetwork();
+      filled.push(`רשת: ${networkById(parsed.networkId)?.name}`);
+    }
     if (parsed.balance !== undefined) (balance.value = agorotToInput(parsed.balance)), filled.push(`יתרה ${formatILS(parsed.balance)}`);
     if (parsed.expiresOn) (expiresOn.value = parsed.expiresOn), filled.push('תוקף');
     if (parsed.code) (code.value = parsed.code), filled.push('קוד');
@@ -138,6 +162,7 @@ export function openCardForm(ctx: AppContext, existing?: GiftCard): void {
           code: optional(code.value),
           pin: optional(pin.value),
           category: category.value as CardCategory,
+          networkId: network.value || undefined,
           redeemUrl: optional(redeemUrl.value),
           whereToUseUrl: optional(whereToUseUrl.value),
           acceptedAt: acceptedAt.value.split(/[,،\n]/).map((s) => s.trim()).filter(Boolean),
@@ -163,7 +188,9 @@ export function openCardForm(ctx: AppContext, existing?: GiftCard): void {
     h('div', { class: 'grid2' }, field('יתרה נוכחית (₪)', balance), field('תוקף', expiresOn)),
     h('div', { class: 'grid2' }, field('קוד / מספר כרטיס', code, 'לא חובה'), field('PIN', pin, 'לא חובה')),
     field('קטגוריה', category),
-    field('מתקבל ב', acceptedAt, 'חנויות או רשתות, מופרדות בפסיק'),
+    field('רשת הכרטיס', network, 'קובעת איפה הכרטיס מתקבל'),
+    networkBox,
+    field('חנויות נוספות', acceptedAt, 'אם יש, מופרדות בפסיק'),
     field('קישור למימוש השובר', redeemUrl, 'לא חובה'),
     field('קישור: איפה לממש', whereToUseUrl, 'רשימת בתי עסק, לא חובה'),
     field('הערות', notes, 'לא חובה'),
@@ -188,5 +215,6 @@ export function openCardForm(ctx: AppContext, existing?: GiftCard): void {
     h('div', { class: 'row sticky-actions' }, h('button', { class: 'btn primary grow', type: 'submit' }, 'שמירה')),
   );
   renderPreview();
+  renderNetwork();
   const close = openSheet(existing ? 'עריכת כרטיס' : 'כרטיס חדש', form);
 }

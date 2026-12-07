@@ -1,9 +1,11 @@
 import { isoFromParts } from '../../utils/dates';
+import { detectNetwork } from '../networks/catalog';
 import { toAgorot } from '../../utils/money';
 
 /** What could be read from an SMS, an email or a screenshot. Every field is a guess. */
 export interface ParsedCard {
   name?: string;
+  networkId?: string;
   balance?: number;
   expiresOn?: string;
   code?: string;
@@ -80,7 +82,9 @@ function findName(text: string): string | undefined {
 
 export function parseCardText(text: string): ParsedCard {
   const result: ParsedCard = {};
-  const name = findName(text);
+  const network = detectNetwork(text);
+  if (network) result.networkId = network.id;
+  const name = network?.name ?? findName(text);
   if (name) result.name = name;
   const balance = findBalance(text);
   if (balance !== undefined) result.balance = balance;

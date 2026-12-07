@@ -19,6 +19,7 @@ describe('parseCardText', () => {
     const text = 'כרטיס תו הזהב נטען ב-₪1,000. מספר כרטיס 6012345678901234 תוקף 05.03.28';
     expect(parseCardText(text)).toEqual({
       name: 'תו הזהב',
+      networkId: 'tav-hazahav',
       balance: 100_000,
       expiresOn: '2028-03-05',
       code: '6012345678901234',

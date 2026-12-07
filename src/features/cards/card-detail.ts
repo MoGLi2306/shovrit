@@ -11,6 +11,8 @@ import { cardArt } from './card-art';
 import { openCardForm } from './card-form';
 import { CATEGORIES } from './categories';
 import { expiryLabel } from './expiry-label';
+import { networkById } from '../networks/catalog';
+import { networkInfo } from '../networks/network-info';
 
 /** A secret (code / PIN) hidden by default, with show and copy. */
 function secretRow(label: string, value: string): HTMLElement {
@@ -61,6 +63,7 @@ export function openCardDetail(ctx: AppContext, cardId: string): void {
   if (!card) return;
   const balance = currentBalance(card);
   const label = expiryLabel(card);
+  const network = networkById(card.networkId);
 
   const reopen = async (updated: GiftCard) => {
     await ctx.upsert(updated);
@@ -139,8 +142,9 @@ export function openCardDetail(ctx: AppContext, cardId: string): void {
           card.whereToUseUrl ? link(card.whereToUseUrl, '🏬 איפה לממש') : null,
         )
       : null,
+    network ? networkInfo(network, { showStores: true }) : null,
     card.acceptedAt?.length
-      ? h('div', { class: 'chips' }, card.acceptedAt.map((s) => h('span', { class: 'chip' }, s)))
+      ? h('div', null, network ? h('h3', null, 'חנויות נוספות') : null, h('div', { class: 'chips' }, card.acceptedAt.map((s) => h('span', { class: 'chip' }, s))))
       : null,
     card.notes ? h('p', { class: 'notes' }, card.notes) : null,
     history.length ? h('div', null, h('h3', null, 'היסטוריית מימושים'), h('ul', { class: 'history' }, history)) : null,

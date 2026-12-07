@@ -10,6 +10,7 @@ import { openCardDetail } from './card-detail';
 import { openCardForm } from './card-form';
 import { expiryLabel } from './expiry-label';
 import { summary, visibleCards, type SortKey, type Tab } from './filters';
+import { matchedStore } from '../networks/store-search';
 
 const SORTS: Array<[SortKey, string]> = [
   ['expiry', 'לפי תוקף'],
@@ -20,6 +21,7 @@ const SORTS: Array<[SortKey, string]> = [
 
 function cardRow(ctx: AppContext, card: GiftCard): HTMLElement {
   const label = expiryLabel(card);
+  const store = ctx.ui.query ? matchedStore(card, ctx.ui.query) : undefined;
   return h(
     'li',
     null,
@@ -27,7 +29,12 @@ function cardRow(ctx: AppContext, card: GiftCard): HTMLElement {
       'button',
       { class: 'card-row', type: 'button', onclick: () => openCardDetail(ctx, card.id) },
       cardArt(card, 'small'),
-      h('span', { class: 'card-row-text' }, h('strong', null, card.name), h('span', { class: `badge ${label.tone}` }, label.text)),
+      h(
+        'span',
+        { class: 'card-row-text' },
+        h('strong', null, card.name),
+        store ? h('span', { class: 'badge ok' }, `✓ מתקבל ב${store}`) : h('span', { class: `badge ${label.tone}` }, label.text),
+      ),
       h('span', { class: 'card-row-amount' }, formatILS(currentBalance(card))),
     ),
   );
@@ -118,7 +125,7 @@ export function renderMain(ctx: AppContext): HTMLElement {
     h('input', {
       class: 'search',
       type: 'search',
-      placeholder: '🔍 חיפוש לפי שם או חנות (למשל: זארה)',
+      placeholder: '🔍 איפה אני? (למשל: קסטרו, fox)',
       value: ctx.ui.query,
       'aria-label': 'חיפוש',
       oninput: (e: Event) => {

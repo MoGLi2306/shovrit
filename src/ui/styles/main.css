@@ -303,3 +303,18 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   font-weight: 600;
   animation: fade 0.15s ease-out;
 }
+
+/* ---------- card networks ---------- */
+.network-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+.note-text { margin: 0; font-size: 0.9rem; }
+.stores summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.stores .chips { margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.warn-text { color: var(--warn); }
